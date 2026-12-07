@@ -1,0 +1,8 @@
+<xb:config xmlns:xb="http://xml.apache.org/xmlbeans/2004/02/xbean/config">
+  <xb:namespace uri="http://www.prefeitura.sp.gov.br/nfe">
+    <xb:package>org.kenos.v02.br.gov.sp.prefeitura.nfe</xb:package>
+  </xb:namespace>
+  <xb:namespace uri="http://www.prefeitura.sp.gov.br/nfe/tipos">
+    <xb:package>org.kenos.v02.br.gov.sp.prefeitura.nfe</xb:package>
+  </xb:namespace>
+</xb:config>

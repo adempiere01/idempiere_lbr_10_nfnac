@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+    <feature url="features/org.kenos.idempiere.lbr-feature-10.0.0.qualifier.jar" id="org.kenos.idempiere.lbr.feature" version="10.0.0.qualifier">
+	    <category name="org.kenos.idempiere.lbr"/>
+    </feature>
+    <category-def name="org.kenos.idempiere.lbr" label="iDempiere LBR Core"/>
+</site>

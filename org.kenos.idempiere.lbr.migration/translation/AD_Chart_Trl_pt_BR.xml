@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--iDempiere(r) Release 6.2_2019-01-06 -Smart Suite ERP, CRM and SCM- (c) 1999-2019 iDempiere(r); Implementation: iDempiere - Supported by iDempiere community--><!--<!DOCTYPE idempiereTrl PUBLIC "-//ComPiere, Inc.//DTD iDempiere Translation 1.0//EN" "http://www.idempiere.com/dtd/idempiereTrl.dtd">--><idempiereTrl language="pt_BR" table="AD_Chart">
+ <row id="50000" trl="N">
+  <value column="Name" original="My Sales Pipeline">Meu Pipeline de Vendas</value>
+  <value column="Description" original=""/>
+  <value column="DomainLabel" original="Sales Stage">Fase da Venda</value>
+  <value column="RangeLabel" original="Value">Valor</value>
+ </row>
+ <row id="50001" trl="N">
+  <value column="Name" original="My Opportunities by Campaign">Minhas Oportunidades por Campanha</value>
+  <value column="Description" original=""/>
+  <value column="DomainLabel" original="Opportunity">Oportunidade</value>
+  <value column="RangeLabel" original="Campaign">Campanha</value>
+ </row>
+ <row id="50002" trl="N">
+  <value column="Name" original="Sales YTD">Vendas Acumuladas do Ano</value>
+  <value column="Description" original=""/>
+  <value column="DomainLabel" original="Month">Mês</value>
+  <value column="RangeLabel" original="Value">Valor</value>
+ </row>
+ <row id="50003" trl="N">
+  <value column="Name" original="My Open Requests">Minhas Solicitações Abertas</value>
+  <value column="Description" original=""/>
+  <value column="DomainLabel" original=""/>
+  <value column="RangeLabel" original=""/>
+ </row>
+</idempiereTrl>

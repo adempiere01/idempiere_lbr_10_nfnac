@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--iDempiere(r) Release 6.2_2019-01-06 -Smart Suite ERP, CRM and SCM- (c) 1999-2019 iDempiere(r); Implementation: iDempiere - Supported by iDempiere community--><!--<!DOCTYPE idempiereTrl PUBLIC "-//ComPiere, Inc.//DTD iDempiere Translation 1.0//EN" "http://www.idempiere.com/dtd/idempiereTrl.dtd">--><idempiereTrl language="pt_BR" table="AD_InfoWindow">
+ <row id="200000" trl="Y">
+  <value column="Name" original="Product Info">Informações de Produtos</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row id="200001" trl="Y">
+  <value column="Name" original="Business Partner Info">Informações de Parceiros</value>
+  <value column="Description" original=""/>
+  <value column="Help" original="Contact removed: LEFT OUTER JOIN AD_User c ON (bp.C_BPartner_ID=c.C_BPartner_ID AND (c.C_BPartner_Location_ID IS NULL OR c.C_BPartner_Location_ID=l.C_BPartner_Location_ID) AND c.IsActive='Y')"/>
+ </row>
+ <row id="200002" trl="Y">
+  <value column="Name" original="Order Info">Informações de Pedidos</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row id="200003" trl="Y">
+  <value column="Name" original="Invoice Info">Informações de Faturas</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row id="200004" trl="Y">
+  <value column="Name" original="Shipment Info">Informações de Remessas</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row id="200005" trl="Y">
+  <value column="Name" original="Payment Info">Informações de Pagamentos</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row id="200006" trl="Y">
+  <value column="Name" original="Resource Info">Informações de Recursos</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row id="200007" trl="Y">
+  <value column="Name" original="Asset Info">Informações de Ativos</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row id="200013" trl="Y">
+  <value column="Name" original="Role (All)">Papel/Função (Todos)</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row id="200014" trl="Y">
+  <value column="Name" original="Support Users vs Roles">Usuários de Suporte vs Papel/Função</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row trl="N" uuid="aac62861-a541-49f3-89a0-39a795a4da03">
+  <value column="Name" original="Nota Fiscal Info">Informações de Nota Fiscal</value>
+  <value column="Description" original="Nota Fiscal Info Window">Informações de Nota Fiscal</value>
+  <value column="Help" original=""/>
+ </row>
+ <row trl="Y" uuid="753aec41-173d-4d69-b17a-ffc7cada4472">
+  <value column="Name" original="Check Missing NSU (NF-e)">Verificar NSU Faltantes (NF-e)</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row trl="Y" uuid="0c6daf8c-688c-4afa-b6c9-beb02f1ed006">
+  <value column="Name" original="DF-e Info">Informações de DF-e</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row trl="Y" uuid="3e4ae257-e691-4fbc-92ae-f6d40d56dbf5">
+  <value column="Name" original="CTe Info">Informações de CT-e</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+ <row trl="Y" uuid="d079ee0a-e6d3-43aa-82b6-fe052127fb91">
+  <value column="Name" original="Check Missing NSU (CT-e)">Verificar NSU Faltantes (CT-e)</value>
+  <value column="Description" original=""/>
+  <value column="Help" original=""/>
+ </row>
+</idempiereTrl>

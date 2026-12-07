@@ -1,0 +1,493 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.5.1.final using JasperReports Library version 6.5.1  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Product BOM" language="groovy" pageWidth="595" pageHeight="842" whenNoDataType="NoPages" columnWidth="535" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="330041ea-ffa6-4e9e-a6b4-10669d891000">
+	<property name="ireport.zoom" value="4.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="540"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Griffood/griffood.xml"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.exclude.origin.band.1" value="columnHeader"/>
+	<property name="net.sf.jasperreports.export.xls.exclude.origin.band.2" value="pageFooter"/>
+	<property name="net.sf.jasperreports.export.xls.exclude.origin.keep.first.band.1" value="columnHeader"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.cell.background" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.cell.border" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.remove.empty.space.between.columns" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.remove.empty.space.between.rows" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.white.page.background" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.graphics" value="true"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="148"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="845"/>
+	<subDataset name="productHeaderDS" uuid="10ea8f0a-345c-46d2-8ed1-9ee11ca05085">
+		<parameter name="RECORD_ID" class="java.lang.Integer">
+			<defaultValueExpression><![CDATA[2000671]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[SELECT 	Value AS Header_Value, Name AS Header_Name,
+		COALESCE(Description,'') AS Header_Description
+
+FROM 	M_Product WHERE M_Product_ID = $P{RECORD_ID}]]>
+		</queryString>
+		<field name="header_value" class="java.lang.String"/>
+		<field name="header_name" class="java.lang.String"/>
+		<field name="header_description" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="RECORD_ID" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[2000671]]></defaultValueExpression>
+	</parameter>
+	<parameter name="M_CostElement_ID" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[2000000]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[WITH BOMLines AS (
+SELECT REPEAT(' ', (Depth-1)*2) || p.Value AS Value,  REPEAT(' ', (Depth-1)*2) || p.Name || (CASE WHEN p.IsStocked='N' THEN ' - Fantasma' ELSE '' END) AS Name, bl.QtyBOM, bl.Depth, bl.Tree, p.IsBOM, p.IsStocked, COALESCE(uomt.UOMSymbol,uom.UOMSymbol) AS UOM, bl.Line, bl.LineTree,
+	REVERSE (SPLIT_PART (REVERSE (bl.Tree), '|', 2)) As Parent, 
+	(CASE WHEN p.IsBOM='Y' THEN 0 ELSE c.CurrentCostPrice END) AS CurrentCostPrice,
+	(CASE WHEN p.IsBOM='Y' THEN 0 ELSE c.CurrentCostPrice END)*bl.QtyBOM AS TotalCostPrice
+FROM RV_BOMLine bl
+INNER JOIN M_Product p ON bl.M_ProductBOM_ID = p.M_Product_ID
+INNER JOIN C_UOM uom ON uom.C_UOM_ID = p.C_UOM_ID
+LEFT JOIN C_UOM_Trl uomt ON uom.C_UOM_ID = uomt.C_UOM_ID AND uomt.AD_Language='pt_BR'
+LEFT JOIN M_Cost c ON p.M_Product_ID = c.M_Product_ID and c.M_CostElement_ID =$P{M_CostElement_ID}
+WHERE bl.M_Product_ID=$P{RECORD_ID} )
+SELECT Value, Name, QtyBOM, Depth, Tree, IsBOM, IsStocked, UOM, Line, LineTree, Parent, CurrentCostPrice, 
+(CASE WHEN IsBOM='Y' THEN (SELECT SUM(x.TotalCostPrice) FROM BOMLines x WHERE x.LineTree LIKE BOMLines.LineTree || '|%') ELSE BOMLines.TotalCostPrice END) AS TotalCostPrice,
+SUM (TotalCostPrice) OVER () AS GrandTotal 
+FROM BOMLines
+ORDER BY LineTree
+;]]>
+	</queryString>
+	<field name="value" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="value"/>
+	</field>
+	<field name="name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="name"/>
+	</field>
+	<field name="qtybom" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="qtybom"/>
+	</field>
+	<field name="currentcostprice" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="currentcostprice"/>
+	</field>
+	<field name="depth" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.label" value="depth"/>
+	</field>
+	<field name="tree" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="tree"/>
+	</field>
+	<field name="isbom" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="isbom"/>
+	</field>
+	<field name="isstocked" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="isstocked"/>
+	</field>
+	<field name="uom" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="uom"/>
+	</field>
+	<field name="line" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.label" value="line"/>
+	</field>
+	<field name="linetree" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="linetree"/>
+	</field>
+	<field name="parent" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="parent"/>
+	</field>
+	<field name="totalcostprice" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="totalcostprice"/>
+	</field>
+	<field name="grandtotal" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="grandtotal"/>
+	</field>
+	<sortField name="linetree"/>
+	<variable name="COUNT_PER_GROUP" class="java.lang.Integer" resetType="Group" resetGroup="Group1" calculation="Sum">
+		<variableExpression><![CDATA[new java.lang.Integer (1)]]></variableExpression>
+		<initialValueExpression><![CDATA[new java.lang.Integer (0)]]></initialValueExpression>
+	</variable>
+	<variable name="DEPTH_INITIAL" class="java.lang.Integer">
+		<variableExpression><![CDATA[$V{DEPTH}]]></variableExpression>
+		<initialValueExpression><![CDATA[new java.lang.Integer(1)]]></initialValueExpression>
+	</variable>
+	<variable name="DEPTH" class="java.lang.Integer">
+		<variableExpression><![CDATA[$F{depth}]]></variableExpression>
+	</variable>
+	<variable name="DEPTH_DELTA" class="java.lang.Integer">
+		<variableExpression><![CDATA[$V{DEPTH}.intValue() - $V{DEPTH_INITIAL}.intValue()]]></variableExpression>
+	</variable>
+	<group name="Group4">
+		<groupExpression><![CDATA[$F{parent}]]></groupExpression>
+		<groupFooter>
+			<band height="12">
+				<printWhenExpression><![CDATA[!"Y".equals($F{isbom}) ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
+				<line>
+					<reportElement x="0" y="0" width="555" height="1" forecolor="#666666" uuid="48b22f36-e0cd-467e-be36-77a37db8d30d"/>
+					<graphicElement>
+						<pen lineStyle="Dotted"/>
+					</graphicElement>
+				</line>
+			</band>
+		</groupFooter>
+	</group>
+	<group name="Group1">
+		<groupExpression><![CDATA[$V{REPORT_COUNT}]]></groupExpression>
+		<groupHeader>
+			<band height="24">
+				<printWhenExpression><![CDATA["Y".equals($F{isbom}) ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="7" width="80" height="16" forecolor="#000000" backcolor="#F5F5F5" uuid="1cfdec48-647b-4918-bcf5-f2e08838e349">
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{value}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Opaque" x="80" y="7" width="280" height="16" forecolor="#000000" backcolor="#F5F5F5" uuid="ca89255b-c4f6-4eef-88e8-57aa74a2ccf6">
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true" isStrikeThrough="false"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.0000">
+					<reportElement mode="Opaque" x="360" y="7" width="55" height="16" forecolor="#000000" backcolor="#F5F5F5" uuid="578bfe43-6c72-4d4c-832d-1b3215c4d709"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{totalcostprice}.divide ( $F{qtybom}, 6, java.math.RoundingMode.HALF_UP )]]></textFieldExpression>
+				</textField>
+				<textField pattern="">
+					<reportElement mode="Opaque" x="470" y="7" width="40" height="16" forecolor="#000000" backcolor="#F5F5F5" uuid="903d2e85-fca8-401c-824f-b25d5fd5e979"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{qtybom}.stripTrailingZeros ().scale () > 0
+?
+new java.text.DecimalFormat("#,##0.000").format($F{qtybom})
+:
+new java.text.DecimalFormat("###0").format($F{qtybom})]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0">
+					<reportElement mode="Opaque" x="535" y="7" width="20" height="16" forecolor="#000000" backcolor="#F5F5F5" uuid="c16c5f5c-7b17-40f7-b0e2-21fe7db64cb1"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{depth}]]></textFieldExpression>
+				</textField>
+				<textField pattern="">
+					<reportElement mode="Opaque" x="510" y="7" width="25" height="16" forecolor="#000000" backcolor="#F5F5F5" uuid="29fe3f70-136c-4d92-a1f7-ce62f5f4fceb"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" " + $F{uom}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.0000">
+					<reportElement mode="Opaque" x="415" y="7" width="55" height="16" forecolor="#000000" backcolor="#F5F5F5" uuid="5423ab2e-ae8d-42a1-89be-da357703e84d"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{totalcostprice}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement x="0" y="22" width="555" height="1" forecolor="#666666" uuid="67ee4415-9fe5-44fc-9b53-0069281c7fd6"/>
+					<graphicElement>
+						<pen lineStyle="Dotted"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="0" y="7" width="555" height="1" forecolor="#666666" uuid="c176b19d-4607-4583-946b-39e9ce8ab425"/>
+					<graphicElement>
+						<pen lineStyle="Dotted"/>
+					</graphicElement>
+				</line>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group2">
+		<groupExpression><![CDATA[$V{REPORT_COUNT}]]></groupExpression>
+		<groupHeader>
+			<band height="12">
+				<printWhenExpression><![CDATA[!"Y".equals($F{isbom}) ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
+				<rectangle>
+					<reportElement x="0" y="0" width="555" height="12" forecolor="#F5F5F5" backcolor="#F5F5F5" uuid="b057c671-3293-4d3e-aa0e-185e6c30c30e">
+						<printWhenExpression><![CDATA[$V{Group4_COUNT}.intValue() % 2 == 0 ? Boolean.FALSE : Boolean.TRUE]]></printWhenExpression>
+					</reportElement>
+				</rectangle>
+				<textField pattern="###0">
+					<reportElement mode="Transparent" x="535" y="0" width="20" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="886d7445-1091-4212-8f29-1e667413fff7"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{depth}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="80" y="0" width="280" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="84050285-2fa5-4c03-a7c3-3ebb536d8c78">
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false" isStrikeThrough="false"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement mode="Transparent" x="0" y="0" width="80" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="db02a3cf-4f82-4a50-b482-54110ec00fbb">
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{value}]]></textFieldExpression>
+				</textField>
+				<textField pattern="">
+					<reportElement mode="Transparent" x="470" y="0" width="40" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="605dbc49-8be8-4f58-9fe7-ba54fe8609e3"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{qtybom}.stripTrailingZeros ().scale () > 0
+?
+new java.text.DecimalFormat("#,##0.000").format($F{qtybom})
+:
+new java.text.DecimalFormat("###0").format($F{qtybom})]]></textFieldExpression>
+				</textField>
+				<textField pattern="">
+					<reportElement mode="Transparent" x="510" y="0" width="25" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="243b14ee-ec1a-45e1-bf5f-3f24b809e3f2"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" " + $F{uom}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.0000">
+					<reportElement mode="Transparent" x="360" y="0" width="55" height="12" forecolor="#000000" backcolor="#F5F5F5" uuid="11c8d416-8274-4b8c-a76b-533364bcfc92"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{currentcostprice}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.0000">
+					<reportElement mode="Transparent" x="415" y="0" width="55" height="12" forecolor="#000000" backcolor="#F5F5F5" uuid="fee9e08a-b0d3-480d-960d-4facf1e5d364"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{totalcostprice}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group3">
+		<groupExpression><![CDATA[$F{depth}]]></groupExpression>
+	</group>
+	<background>
+		<band/>
+	</background>
+	<title>
+		<band height="76">
+			<frame>
+				<reportElement mode="Opaque" x="-20" y="-20" width="595" height="92" backcolor="#87CEEB" uuid="5eaeecec-50a2-4783-9549-02b3c5f75e76"/>
+				<staticText>
+					<reportElement x="0" y="20" width="595" height="33" forecolor="#000000" uuid="3f12ed8c-c536-47e0-aa35-acb4dc7a4fca"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="26" isBold="true"/>
+					</textElement>
+					<text><![CDATA[   Explosão da LDM (BOM)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="53" width="595" height="20" forecolor="#000000" uuid="78a4a5c7-b993-4f24-9a1e-aae22cfe3744"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Mostra a Lista de Materiais (Bill of Materials) de um Produto em todos os níveis  ]]></text>
+				</staticText>
+			</frame>
+		</band>
+	</title>
+	<pageHeader>
+		<band/>
+	</pageHeader>
+	<columnHeader>
+		<band height="72">
+			<componentElement>
+				<reportElement x="0" y="0" width="555" height="43" uuid="b547f084-ca37-45b3-9fb0-c955db8528e9"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="productHeaderDS" uuid="9bc13a70-b182-481d-a82d-e7a9c7660474">
+						<datasetParameter name="RECORD_ID">
+							<datasetParameterExpression><![CDATA[$P{RECORD_ID}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="43" width="555">
+						<textField isBlankWhenNull="true">
+							<reportElement mode="Opaque" x="90" y="22" width="465" height="20" forecolor="#000000" backcolor="#F5F5F5" uuid="79beee59-bafb-45b5-8d1d-b39d9c22e10f">
+								<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+							</reportElement>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Arial" size="12" isBold="false"/>
+								<paragraph leftIndent="2"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{header_description}]]></textFieldExpression>
+						</textField>
+						<staticText>
+							<reportElement mode="Opaque" x="0" y="22" width="90" height="20" forecolor="#000000" backcolor="#F5F5F5" uuid="38e9937d-aff3-435b-b231-a9137414282d"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial" size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Descrição: ]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="0" y="0" width="90" height="20" forecolor="#000000" backcolor="#F5F5F5" uuid="4dde7dcc-cc2f-49c4-b63b-8c4e8a14db2f"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial" size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Produto Pai: ]]></text>
+						</staticText>
+						<textField>
+							<reportElement stretchType="RelativeToTallestObject" mode="Opaque" x="90" y="0" width="465" height="20" forecolor="#000000" backcolor="#F5F5F5" uuid="45c0c9f2-56f9-4fd3-bab7-91f5d2c8df53">
+								<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+							</reportElement>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Arial" size="12" isBold="false"/>
+								<paragraph leftIndent="2"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{header_value} + " - " + $F{header_name}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement mode="Opaque" x="510" y="43" width="45" height="25" forecolor="#000000" backcolor="#E6E6E6" uuid="7e192522-b933-46b7-b1ac-94c94bbcba19"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nível ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="43" width="80" height="25" forecolor="#000000" backcolor="#E6E6E6" uuid="12c49aa2-ef2d-43c4-b668-9cbd00bc0ea0">
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true"/>
+					<paragraph leftIndent="4"/>
+				</textElement>
+				<text><![CDATA[Código]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="80" y="43" width="280" height="25" forecolor="#000000" backcolor="#E6E6E6" uuid="f404b0d3-3e1d-4efe-8982-0cfbd7204440">
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true"/>
+					<paragraph leftIndent="4"/>
+				</textElement>
+				<text><![CDATA[Nome]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="470" y="43" width="40" height="25" forecolor="#000000" backcolor="#E6E6E6" uuid="0b574a37-a07a-4a95-8233-767d382b6319">
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<text><![CDATA[Qde.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="360" y="42" width="55" height="25" forecolor="#000000" backcolor="#E6E6E6" uuid="d9c017c5-54e4-48a2-9658-76a6a5f8d9b6"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Custo Atual Unitário]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="415" y="43" width="55" height="25" forecolor="#000000" backcolor="#E6E6E6" uuid="5b46c0dd-8c44-45d1-8d2d-a433236a8acf"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Custo Atual Ponderado]]></text>
+			</staticText>
+			<line>
+				<reportElement x="-20" y="42" width="595" height="1" forecolor="#666666" uuid="7eddc3be-e67a-4208-8436-c0515da864c9"/>
+			</line>
+			<line>
+				<reportElement x="-20" y="67" width="595" height="1" forecolor="#666666" uuid="e25748e7-ceb5-4708-a52c-073099f79072"/>
+			</line>
+		</band>
+	</columnHeader>
+	<columnFooter>
+		<band height="83">
+			<textField evaluationTime="Group" evaluationGroup="Group4" pattern="#,##0.0000">
+				<reportElement mode="Opaque" x="470" y="42" width="85" height="25" backcolor="#E6E6E6" uuid="ac613672-afec-40c2-8af2-03942db1925e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{grandtotal}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="324" y="42" width="146" height="25" forecolor="#000000" backcolor="#E6E6E6" uuid="e6a88ca6-69a9-4336-89f5-37f8789948c1">
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true"/>
+					<paragraph leftIndent="4" rightIndent="4"/>
+				</textElement>
+				<text><![CDATA[Custo Ponderado Total:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="42" width="324" height="25" forecolor="#000000" backcolor="#E6E6E6" uuid="b130feea-b49e-4022-8313-35be2dcb27d1">
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="false"/>
+					<paragraph leftIndent="4" rightIndent="4"/>
+				</textElement>
+				<text><![CDATA[E = Estocado / F = Fantasma]]></text>
+			</staticText>
+			<line>
+				<reportElement x="-20" y="42" width="595" height="1" forecolor="#666666" uuid="33528d88-8c17-4648-b6a0-792bd627a0d2"/>
+			</line>
+			<line>
+				<reportElement x="-20" y="67" width="595" height="1" forecolor="#666666" uuid="9c768ae9-9fa6-4d93-8abe-0a77affd7493"/>
+			</line>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="17">
+			<textField>
+				<reportElement mode="Opaque" x="0" y="4" width="515" height="13" backcolor="#E6E6E6" uuid="77f856b9-2f00-4a51-adef-4b5bd78070ac"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página "+$V{PAGE_NUMBER}+" de"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement mode="Opaque" x="515" y="4" width="40" height="13" backcolor="#E6E6E6" uuid="7b33b347-5019-45ff-aa17-c23662c8ed2a"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy HH:mm:ss">
+				<reportElement x="0" y="4" width="120" height="13" uuid="ab743417-85fa-4dd4-b898-6e97e9df0790"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+					<paragraph leftIndent="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="0" y="4" width="555" height="13" backcolor="#E6E6E6" uuid="02583449-f746-4edf-8646-52546f00c30b"/>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["www.kenos.com.br"]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band/>
+	</summary>
+</jasperReport>
